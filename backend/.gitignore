@@ -1,0 +1,14 @@
+# 编译产物
+/backend
+*.exe
+*.out
+
+# 本地数据库
+*.db
+gongju_admin.db
+
+# 环境变量
+.env.local
+
+# Go
+vendor/

@@ -1,0 +1,303 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  font-family: "Sarasa Gothic SC", "PingFang SC", "Microsoft YaHei", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--page-bg);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  outline: none;
+}
+
+svg {
+  display: block;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d8dde6;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c2c9d6;
+}
+
+/* ============================================================
+   通用后台组件样式（与模板保持一致）
+   ============================================================ */
+
+/* KPI 容器（首页仪表盘）—— 自适应：宽屏 5 列，收缩自动减列，绝不溢出 */
+.kpi-container {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+}
+
+/* 图表行：允许换行 + 最小宽度，避免窄屏横向溢出。
+   卡片按内容高度（align-items:flex-start），不再被拉伸到固定高度导致底部留白。
+   图表 svg 改用 aspect-ratio 固定内在高度，不依赖父级高度。 */
+.chart-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+}
+.chart-row > * {
+  min-width: 280px;
+  flex: 1 1 280px;
+}
+/* 第一行（趋势图 + 最近活动）：两张卡等高。
+   折线图 svg 用 flex 填充父卡高度（见 LineChart.vue），随卡片自适应撑满；
+   表格卡高度由自身 8 行内容决定，两边严丝合缝、无突兀留白。 */
+.chart-row.row-1 {
+  align-items: stretch;
+}
+.chart-row.row-1 .chart-line {
+  flex: 2 1 280px;
+  display: flex;
+  flex-direction: column;
+}
+.chart-row.row-1 .chart-alert {
+  flex: 1 1 280px;
+}
+/* 第二行（进度列表 + 雷达）：两张卡等高，进度卡底部留出克制的呼吸空间 */
+.chart-row.row-2 {
+  align-items: stretch;
+}
+.chart-row.row-2 .panel {
+  flex: 1 1 280px;
+}
+
+/* 概览卡片容器：自适应 4 → 2 → 1，窄屏不再溢出 */
+.overview-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+@media (max-width: 1050px) {
+  .overview-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .overview-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 筛选行 */
+.filter-row {
+  background: var(--card);
+  border-radius: var(--radius-card);
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.filter-left {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.search-input {
+  width: 280px;
+  height: 36px;
+  background: var(--bg);
+  border-radius: var(--radius-btn);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--text-3);
+  font-size: 13px;
+  gap: 8px;
+}
+.search-input input {
+  border: none;
+  background: transparent;
+  flex: 1;
+  color: var(--text);
+  font-size: 13px;
+}
+.status-filter {
+  height: 36px;
+  background: var(--bg);
+  border-radius: var(--radius-btn);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.status-filter select {
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 按钮 */
+.btn-primary {
+  height: 36px;
+  padding: 0 16px;
+  background: var(--primary);
+  border-radius: var(--radius-btn);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background: var(--primary-dark);
+}
+.btn-ghost {
+  height: 36px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-btn);
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn-ghost:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.ops {
+  display: flex;
+  gap: 14px;
+}
+.btn-link {
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 12px;
+}
+.btn-danger {
+  color: var(--red);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* 报警 / 活动表 */
+.alert-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.alert-table th {
+  text-align: left;
+  color: var(--text-3);
+  font-weight: 400;
+  padding: 8px;
+  font-size: 12px;
+}
+.alert-table td {
+  padding: 8px;
+  color: var(--text);
+  font-size: 12px;
+}
+.alert-table tr.active td {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+/* 表单 */
+.form-row {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-label {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.form-label .req {
+  color: var(--red);
+  margin-left: 2px;
+}
+.form-control {
+  height: 38px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-btn);
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--text);
+  background: #fff;
+  width: 100%;
+}
+textarea.form-control {
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 80px;
+}
+.form-control:focus {
+  border-color: var(--primary);
+}
+.form-hint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+

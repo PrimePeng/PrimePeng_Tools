@@ -1,0 +1,33 @@
+/* ============================================================
+   设计令牌 —— 取自 /index.html 模板，保持 UI 风格统一
+   ============================================================ */
+:root {
+  --primary: #2B5CFE;
+  --primary-dark: #1E47D9;
+  --primary-light: #E8EEFE;
+
+  --page-bg: #EEF3FB;
+  --bg: #F4F7FB;
+  --card: #FFFFFF;
+  --card-gray: #F4F5F7;
+  --border: #EFEFF6;
+  --border-2: #E6E8EC;
+
+  --text: #3B4252;
+  --text-2: #5B6378;
+  --text-3: #9AA1B0;
+
+  --kpi-num: #2A2A2E;
+  --kpi-mid: #8A8F99;
+  --icon-gray: #4B4F58;
+
+  --red: #F63A4D;
+  --orange: #FF9933;
+  --green: #34C77B;
+  --purple: #AF52DE;
+
+  --radius-card: 10px;
+  --radius-sm: 8px;
+  --radius-btn: 6px;
+  --radius-pill: 9px;
+}

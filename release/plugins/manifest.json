@@ -1,0 +1,159 @@
+{
+  "plugins": {
+    "example": {
+      "enabled": true,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/ping",
+          "summary": "健康检查",
+          "public": true
+        },
+        {
+          "method": "POST",
+          "path": "/echo",
+          "summary": "回显请求体",
+          "public": false
+        },
+        {
+          "method": "GET",
+          "path": "/info",
+          "summary": "插件元信息（含宿主注入的环境）",
+          "public": false
+        },
+        {
+          "method": "GET",
+          "path": "/checkins",
+          "summary": "列出打卡记录（插件独立表）",
+          "public": false
+        },
+        {
+          "method": "POST",
+          "path": "/checkins",
+          "summary": "新增打卡记录（插件独立表）",
+          "public": false
+        }
+      ]
+    },
+    "watermark-remover": {
+      "enabled": true,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/ping",
+          "summary": "健康检查",
+          "public": true
+        },
+        {
+          "method": "POST",
+          "path": "/parse",
+          "summary": "解析视频链接（自动识别平台，去水印）",
+          "public": true
+        },
+        {
+          "method": "GET",
+          "path": "/parse",
+          "summary": "解析视频链接（?url=）",
+          "public": true
+        },
+        {
+          "method": "GET",
+          "path": "/platforms",
+          "summary": "支持的平台与配置状态",
+          "public": true
+        },
+        {
+          "method": "GET",
+          "path": "/detect",
+          "summary": "识别链接所属平台（?url=）",
+          "public": true
+        },
+        {
+          "method": "GET",
+          "path": "/history",
+          "summary": "解析历史（插件独立表）",
+          "public": false
+        },
+        {
+          "method": "GET",
+          "path": "/info",
+          "summary": "插件元信息（含宿主注入的环境）",
+          "public": true
+        },
+        {
+          "method": "POST",
+          "path": "/set-cookie",
+          "summary": "写入 Cookie 文件（?platform= 指定平台，默认 douyin）",
+          "public": false
+        }
+      ],
+      "settings": [
+        {
+          "key": "douyin_cookie",
+          "label": "抖音 Cookie",
+          "type": "textarea",
+          "group": "账号凭证",
+          "required": true,
+          "secret": true,
+          "help": "从已登录 douyin.com 复制完整 Cookie（含 ttwid / sessionid 等）。解析去水印直链需要有效登录态。"
+        },
+        {
+          "key": "tiktok_cookie",
+          "label": "TikTok Cookie",
+          "type": "textarea",
+          "group": "账号凭证",
+          "required": false,
+          "secret": true,
+          "help": "从已登录 tiktok.com 复制完整 Cookie。TikTok 在中国大陆网络下通常被地域限制，建议配合代理使用。"
+        },
+        {
+          "key": "bilibili_cookie",
+          "label": "B 站 Cookie",
+          "type": "textarea",
+          "group": "账号凭证",
+          "required": false,
+          "secret": true,
+          "help": "可选。B 站解析公开视频无需登录态；仅当解析受限 / 高清内容时才填写已登录的 bilibili.com Cookie。"
+        },
+        {
+          "key": "xiaohongshu_cookie",
+          "label": "小红书 Cookie",
+          "type": "textarea",
+          "group": "账号凭证",
+          "required": false,
+          "secret": true,
+          "help": "从已登录 xiaohongshu.com 复制完整 Cookie（含 web_session / a1 等）。小红书强反爬，无水印解析依赖有效登录态，必要时配合代理使用。"
+        },
+        {
+          "key": "proxy",
+          "label": "请求代理",
+          "type": "text",
+          "group": "网络与限流",
+          "required": false,
+          "secret": false,
+          "help": "形如 http://127.0.0.1:7890。用于规避服务端 IP 风控或地域限制；留空则不走代理。",
+          "placeholder": "http://127.0.0.1:7890"
+        },
+        {
+          "key": "rate_limit",
+          "label": "最小请求间隔(秒)",
+          "type": "number",
+          "group": "网络与限流",
+          "required": false,
+          "secret": false,
+          "help": "同一实例两次解析之间的最短间隔，用于限流；不填默认 1 秒。",
+          "default": "1"
+        },
+        {
+          "key": "note",
+          "label": "备注",
+          "type": "textarea",
+          "group": "其他",
+          "required": false,
+          "secret": false,
+          "help": "记录各账号 / 用途，便于管理。"
+        }
+      ]
+    }
+  }
+}

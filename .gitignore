@@ -1,0 +1,51 @@
+# ===== Go 构建产物 / 插件二进制 / 打包产物 =====
+backend/douyin
+backend/watermark-remover
+backend/*.tar.gz
+backend/bin/
+backend/plugins/bin/
+backend/plugins/data/
+# 插件源码目录内的编译产物（与目录同名的二进制，不入库；源码 main.go/manifest.json 保留）
+backend/plugins/watermark-remover/watermark-remover
+*.exe
+*.out
+
+# ===== 本地数据库 =====
+*.db
+*.db-journal
+backend/gongju_admin.db
+
+# ===== 环境变量 / 密钥（切勿入库） =====
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+backend/config/*.local
+
+# ===== 前端依赖与构建产物 =====
+frontend/node_modules/
+frontend/dist/
+
+# ===== 发布目录（二进制+dist，单独分发） =====
+release/gongju-admin
+release/dist/
+release/plugins/bin/
+release/plugins/data/
+
+# ===== 顶层打包产物 =====
+frontend.zip
+gongju-admin-release.tar.gz
+
+# ===== 运行时文件 =====
+uploads/
+*.log
+
+# ===== 编辑器 / 系统缓存 =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ===== 工具与记忆（非项目源码） =====
+.workbuddy/

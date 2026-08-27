@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>智慧化工园区管控平台</title>
+<style>
+  :root{
+    --primary:#2B5CFE;
+    --primary-dark:#1E47D9;
+    --primary-light:#E8EEFE;
+    --page-bg:#EEF3FB;
+    --bg:#F4F7FB;
+    --card:#FFFFFF;
+    --card-gray:#F4F5F7;
+    --border:#EFEFF6;
+    --border-2:#E6E8EC;
+    --text:#3B4252;
+    --text-2:#5B6378;
+    --text-3:#9AA1B0;
+    --kpi-num:#2A2A2E;
+    --kpi-mid:#8A8F99;
+    --icon-gray:#4B4F58;
+    --red:#F63A4D;
+    --orange:#FF9933;
+    --green:#34C77B;
+    --purple:#AF52DE;
+    --radius-card:10px;
+    --radius-sm:8px;
+    --radius-btn:6px;
+    --radius-pill:9px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Sarasa Gothic SC","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--text);
+    background:#EEF3FB;
+    padding:5px;
+    box-sizing:border-box;
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .layout{
+    display:flex;flex-direction:column;
+    height:calc(100vh - 10px);
+    background:var(--card);
+    border-radius:16px;
+    overflow:hidden;
+  }
+  .body{display:flex;flex:1;min-height:0;min-width:0;background:var(--primary);}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:220px;flex:0 0 220px;
+    background:var(--card);
+    border-right:1px solid var(--border);
+    padding:20px;
+    display:flex;flex-direction:column;gap:6px;
+    overflow-y:auto;
+    border-radius:14px 0 0 0;
+  }
+  .menu-item{
+    display:flex;align-items:center;gap:12px;
+    height:38px;padding:0 14px;border-radius:6px;
+    cursor:pointer;color:var(--text);font-size:14px;
+    user-select:none;
+  }
+  .mi-icon{width:20px;height:20px;flex:0 0 20px;display:flex;align-items:center;justify-content:center;color:var(--text-2);}
+  .mi-icon svg{width:20px;height:20px;display:block;}
+  .menu-item.active{background:var(--primary-light);}
+  .menu-item.active .mi-icon{color:var(--primary);}
+  .menu-item.active span{color:var(--primary);font-weight:600;}
+  .menu-item.semibold span{font-weight:600;color:var(--primary);}
+  .menu-item.semibold .mi-icon{color:var(--primary);}
+  .sub-item.active .mi-icon{color:var(--primary);}
+  .menu-badge{
+    margin-left:auto;background:var(--red);color:#fff;
+    font-size:10px;font-weight:600;min-width:22px;height:18px;
+    border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 6px;
+  }
+  .submenu{padding-left:24px;display:flex;flex-direction:column;gap:2px;}
+  .submenu .sub-item{
+    display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 0;
+    cursor:pointer;font-size:13px;color:var(--text-2);
+  }
+  .submenu .sub-item .dot{width:4px;height:4px;border-radius:2px;background:#9BA6B0;flex:0 0 4px;margin-left:14px;}
+  .submenu .sub-item.active{background:var(--primary-light);border-radius:6px;}
+  .submenu .sub-item.active .dot{background:var(--primary);}
+  .submenu .sub-item.active span{color:var(--primary);font-weight:600;}
+  .submenu .sub-item.third{color:var(--text-2);}
+  .submenu .sub-item.third.active{background:var(--primary);border-radius:6px;}
+  .submenu .sub-item.third.active span{color:#fff;}
+  .submenu .sub-item.third.active .arrow{color:#fff;margin-left:auto;}
+  .submenu .sub-item.third.active .dot{background:#fff;}
+
+  /* ---------- Main ---------- */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;border-radius:0 14px 0 0;overflow:hidden;}
+  .header{
+    height:56px;flex:0 0 56px;background:var(--primary);
+    display:flex;align-items:center;gap:12px;padding:0 20px;color:#fff;
+    border-radius:0;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .logo{width:28px;height:28px;position:relative;flex:0 0 28px;}
+  .brand .logo .ring{position:absolute;inset:3px;border:1.5px solid #fff;border-radius:50%;}
+  .brand .logo .dot{position:absolute;left:11px;top:11px;width:6px;height:6px;background:#fff;border-radius:50%;}
+  .brand .title{font-size:16px;font-weight:600;color:#fff;white-space:nowrap;}
+
+  .tabs{display:flex;gap:10px;margin-left:38px;align-items:center;}
+  .tab{
+    height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:6px;
+    font-size:13px;color:#fff;cursor:pointer;white-space:nowrap;
+    background:var(--primary-dark);
+  }
+  .tab.active{background:#fff;color:var(--primary);font-weight:600;}
+
+  .nav-right{margin-left:auto;display:flex;align-items:center;gap:14px;}
+  .nav-right .ic{width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;}
+  .nav-right svg{display:block;}
+  .nav-right .avatar{width:32px;height:32px;border-radius:16px;background:#fff;}
+
+  .content{flex:1;background:var(--bg);padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;}
+
+  /* ---------- KPI ---------- */
+  .kpi-container{
+    background:var(--card);border:1px solid var(--border-2);border-radius:var(--radius-card);
+    padding:16px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;
+  }
+  .kpi-card{
+    background:var(--card-gray);border-radius:var(--radius-sm);
+    padding:18px;display:flex;align-items:center;gap:14px;min-height:96px;
+  }
+  .kpi-card .kpi-text{display:flex;flex-direction:column;gap:10px;}
+  .kpi-card .kpi-value{display:flex;align-items:baseline;gap:4px;}
+  .kpi-card .kpi-value .num{font-size:30px;font-weight:700;color:var(--kpi-num);line-height:1;}
+  .kpi-card .kpi-value .unit{font-size:13px;color:var(--kpi-mid);}
+  .kpi-card .kpi-label{font-size:13px;color:var(--kpi-mid);}
+  .kpi-card .kpi-icon{
+    margin-left:auto;width:42px;height:42px;border-radius:21px;background:var(--border-2);
+    display:flex;align-items:center;justify-content:center;flex:0 0 42px;
+  }
+  .kpi-card .kpi-icon i{width:18px;height:18px;background:var(--icon-gray);border-radius:2px;display:block;}
+
+  /* ---------- Chart rows ---------- */
+  .chart-row{display:flex;gap:18px;}
+  .chart-row.row-1{height:280px;}
+  .chart-row.row-2{height:240px;}
+  .card{
+    background:var(--card);border-radius:var(--radius-card);
+    padding:18px;display:flex;flex-direction:column;min-width:0;
+  }
+  .card .title-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .card .title-row .chev{color:var(--text-3);font-size:14px;}
+  .card .title-row .ttl{font-size:14px;color:var(--text);font-weight:600;}
+  .row-1 .card.chart-line{flex:2 1 0;}
+  .row-1 .card.chart-alert{flex:1 1 0;}
+  .row-2 .card{flex:1 1 0;}
+
+  /* alert table */
+  .alert-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .alert-table th{text-align:left;color:var(--text-3);font-weight:400;padding:8px;font-size:12px;}
+  .alert-table td{padding:8px;color:var(--text);font-size:12px;}
+  .alert-table tr.active td{background:var(--primary-light);}
+  .alert-table tr.active td, .alert-table tr.active .lv{color:var(--primary);}
+  .alert-table tr.active td.semi{font-weight:600;}
+  .lv{display:flex;align-items:center;gap:4px;}
+  .lv .d{width:6px;height:6px;border-radius:3px;}
+  .lv.red .d{background:var(--red);}
+  .lv.orange .d{background:var(--orange);}
+  .lv .lv-t{color:var(--red);}
+  .lv.orange .lv-t{color:var(--orange);}
+  .alert-table .t-gray{color:var(--text-3);}
+
+  /* progress */
+  .progress-list{display:flex;flex-direction:column;gap:16px;margin-top:4px;}
+  .progress-row{display:flex;align-items:center;gap:14px;font-size:12px;}
+  .progress-row .pl{width:64px;color:var(--text);flex:0 0 64px;}
+  .progress-row .track{flex:1;height:8px;background:#EEF2F8;border-radius:4px;overflow:hidden;}
+  .progress-row .fill{height:100%;background:var(--primary);border-radius:4px;}
+  .progress-row .pv{width:38px;text-align:right;color:var(--primary);font-weight:600;flex:0 0 38px;}
+
+  /* legend */
+  .legend{display:flex;gap:16px;margin-top:6px;font-size:11px;color:var(--text-3);}
+  .legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;}
+
+  /* ---------- List page ---------- */
+  .overview-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;height:96px;}
+  .ov-card{background:var(--card);border-radius:var(--radius-card);padding:18px;display:flex;align-items:center;gap:14px;}
+  .ov-card .ov-text{display:flex;flex-direction:column;gap:8px;}
+  .ov-card .ov-num{font-size:30px;font-weight:700;color:var(--text);line-height:1;}
+  .ov-card .ov-label{font-size:13px;color:var(--text-3);}
+  .ov-card .ov-icon{margin-left:auto;width:42px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;flex:0 0 42px;}
+  .ov-icon i{width:18px;height:18px;border-radius:3px;display:block;}
+
+  .filter-row{
+    background:var(--card);border-radius:var(--radius-card);height:56px;
+    display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+  }
+  .filter-left{display:flex;gap:12px;align-items:center;}
+  .search-input{
+    width:280px;height:36px;background:var(--bg);border-radius:var(--radius-btn);
+    display:flex;align-items:center;padding:0 12px;color:var(--text-3);font-size:13px;
+  }
+  .search-input svg{margin-right:8px;}
+  .status-filter{
+    width:140px;height:36px;background:var(--bg);border-radius:var(--radius-btn);
+    display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--text-2);font-size:13px;
+  }
+  .new-btn{
+    width:120px;height:36px;background:var(--primary);border-radius:var(--radius-btn);
+    color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;cursor:pointer;
+  }
+
+  .table-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-card);overflow:hidden;}
+  table.data{width:100%;border-collapse:collapse;font-size:13px;}
+  table.data thead th{
+    background:#F8FAFD;height:48px;text-align:left;padding:0 16px;
+    color:var(--text-3);font-weight:400;font-size:12px;border-bottom:1px solid var(--border);
+  }
+  table.data tbody td{padding:0 16px;height:56px;color:var(--text);border-bottom:1px solid var(--border);}
+  table.data tbody tr:last-child td{border-bottom:none;}
+  table.data tbody tr.active{background:var(--primary-light);}
+  table.data tbody tr.active td{color:var(--primary);}
+  .status{font-size:12px;}
+  .status.s-blue{color:var(--primary);}
+  .status.s-green{color:var(--green);}
+  .status.s-orange{color:var(--orange);}
+  .status.s-purple{color:var(--purple);}
+  .ops{color:var(--primary);font-size:12px;}
+
+  .pagination{display:flex;align-items:center;justify-content:space-between;height:56px;}
+  .pagination .total{color:var(--text-3);font-size:13px;}
+  .pager{display:flex;gap:8px;}
+  .pager .pg{
+    min-width:32px;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:4px;
+    background:#fff;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:13px;cursor:pointer;
+  }
+  .pager .pg.active{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .pager .pg.dots{border:none;background:none;cursor:default;}
+
+  .view{display:flex;flex-direction:column;gap:20px;}
+  .hidden{display:none !important;}
+
+  svg text{font-family:inherit;}
+</style>
+</head>
+<body>
+  <div class="layout view-dashboard" id="app">
+
+  <!-- ===================== Header (full-width top bar) ===================== -->
+  <header class="header">
+    <div class="brand">
+      <span class="logo"><span class="ring"></span><span class="dot"></span></span>
+      <span class="title">智慧化工园区管控平台</span>
+    </div>
+    <nav class="tabs">
+      <div class="tab active" data-target="dashboard">历史记录 ×</div>
+      <div class="tab">历史记录 ×</div>
+      <div class="tab">历史记录 ×</div>
+      <div class="tab">历史记录 ×</div>
+      <div class="tab">历史记录 ×</div>
+      <div class="tab">历史记录 ×</div>
+    </nav>
+    <div class="nav-right">
+      <span class="ic"><svg width="6" height="12" viewBox="0 0 6 12"><path d="M5 1 L1 6 L5 11" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="ic"><svg width="6" height="12" viewBox="0 0 6 12"><path d="M1 1 L5 6 L1 11" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="ic" style="font-size:18px;">⋯</span>
+      <span class="ic"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 14 L8 7 L11 10 L16 4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 4 L16 4 L16 9" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="ic"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 1 C2.5 1 1 3.5 1 7 C1 10 3 13 6 13 C9 13 11 10 11 7 C11 3.5 9.5 1 6 1 Z" stroke="#fff" stroke-width="1.3" fill="none"/><path d="M6 4.5 L6 9" stroke="#fff" stroke-width="1.3"/></svg></span>
+      <span class="avatar"></span>
+      <span class="ic"><svg width="20" height="16" viewBox="0 0 20 16"><rect x="3" y="5" width="14" height="9" rx="2" stroke="#fff" stroke-width="1.3" fill="none"/><circle cx="8" cy="9" r="1.2" fill="#fff"/><circle cx="13" cy="9" r="1.2" fill="#fff"/></svg></span>
+    </div>
+  </header>
+
+  <div class="body">
+
+  <!-- ===================== Sidebar ===================== -->
+  <aside class="sidebar">
+    <div class="menu-item" data-target="dashboard"><span class="mi-icon"><svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'><path d='M2 6.5 L7 2.5 L12 6.5'/><path d='M3.5 5.8 V11.5 H10.5 V5.8'/></svg></span><span>首页</span></div>
+
+    <div class="menu-item semibold" data-target="list"><span class="mi-icon"><svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><path d='M2 4.5h3.5L7 6h5v4.5H2z'/></svg></span><span>项目管理</span></div>
+    <div class="submenu">
+      <div class="sub-item"><span class="dot"></span><span>项目储备库</span></div>
+      <div class="sub-item"><span class="dot"></span><span>二级菜单</span></div>
+      <div class="sub-item active" data-target="list"><span class="dot"></span><span>项目总览</span></div>
+      <div class="submenu">
+        <div class="sub-item third"><span class="dot"></span><span>三级菜单</span></div>
+        <div class="sub-item third active" data-target="list"><span class="dot"></span><span>三级菜单</span></div>
+        <div class="sub-item third"><span class="dot"></span><span>三级菜单</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item" data-target="list"><span class="mi-icon"><svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2.5h3.5L10 6v5.5H4z'/><path d='M6 8h3M6 10h3'/></svg></span><span>招标管理</span></div>
+    <div class="menu-item active" data-target="dashboard" id="mi-contract"><span class="mi-icon"><svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2.5h3.5L10 6v5.5H4z'/><path d='M7.5 2.5V6H10'/></svg></span><span>合同管理</span></div>
+    <div class="menu-item"><span class="mi-icon"><svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><rect x='2.5' y='5' width='9' height='6' rx='1.2'/><path d='M2.5 7h9'/><circle cx='9' cy='8' r='0.7'/></svg></span><span>资金管理</span><span class="menu-badge">12</span></div>
+    <div class="menu-item"><span class="mi-icon"><svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><circle cx='7' cy='7' r='2'/><path d='M7 2.5v1.2M7 10.3v1.2M2.5 7h1.2M10.3 7h1.2M3.9 3.9l.85.85M9.25 9.25l.85.85M10.1 3.9l-.85.85M4.75 9.25l-.85.85'/></svg></span><span>系统管理</span></div>
+    <div class="menu-item"><span class="mi-icon"><svg viewBox='0 0 14 14' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'><circle cx='7' cy='7' r='2'/><path d='M7 2.5v1.2M7 10.3v1.2M2.5 7h1.2M10.3 7h1.2M3.9 3.9l.85.85M9.25 9.25l.85.85M10.1 3.9l-.85.85M4.75 9.25l-.85.85'/></svg></span><span>系统管理</span></div>
+  </aside>
+
+  <!-- ===================== Main ===================== -->
+  <div class="main">
+    <!-- Content -->
+    <main class="content">
+
+      <!-- ========== Dashboard View ========== -->
+      <section class="view view-dashboard" id="view-dashboard">
+
+        <!-- KPI -->
+        <div class="kpi-container">
+          <div class="kpi-card">
+            <div class="kpi-text">
+              <div class="kpi-value"><span class="num">485</span><span class="unit">次</span></div>
+              <div class="kpi-label">需求调研</div>
+            </div>
+            <span class="kpi-icon"><i></i></span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-text">
+              <div class="kpi-value"><span class="num">485</span><span class="unit">个</span></div>
+              <div class="kpi-label">培训计划</div>
+            </div>
+            <span class="kpi-icon"><i></i></span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-text">
+              <div class="kpi-value"><span class="num">485</span><span class="unit">个</span></div>
+              <div class="kpi-label">培训教材</div>
+            </div>
+            <span class="kpi-icon"><i></i></span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-text">
+              <div class="kpi-value"><span class="num">485</span><span class="unit">个</span></div>
+              <div class="kpi-label">培训教材</div>
+            </div>
+            <span class="kpi-icon"><i></i></span>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-text">
+              <div class="kpi-value"><span class="num">82</span><span class="unit">%</span></div>
+              <div class="kpi-label">培训覆盖率</div>
+            </div>
+            <span class="kpi-icon"><i></i></span>
+          </div>
+        </div>
+
+        <!-- Row 1: line chart + alert table -->
+        <div class="chart-row row-1">
+          <div class="card chart-line">
+            <div class="title-row"><span class="chev">«</span><span class="ttl">这是标题名称</span></div>
+            <svg viewBox="0 0 600 200" width="100%" height="100%" preserveAspectRatio="none" style="flex:1;">
+              <!-- grid -->
+              <line x1="40" y1="20" x2="560" y2="20" stroke="#EFEFF6" stroke-width="1"/>
+              <line x1="40" y1="55" x2="560" y2="55" stroke="#EFEFF6" stroke-width="1"/>
+              <line x1="40" y1="90" x2="560" y2="90" stroke="#EFEFF6" stroke-width="1"/>
+              <line x1="40" y1="125" x2="560" y2="125" stroke="#EFEFF6" stroke-width="1"/>
+              <line x1="40" y1="160" x2="560" y2="160" stroke="#EFEFF6" stroke-width="1"/>
+              <line x1="40" y1="20" x2="40" y2="160" stroke="#2B5CFE" stroke-width="1"/>
+              <!-- y labels -->
+              <text x="14" y="24" font-size="10" fill="#9AA1B0">100</text>
+              <text x="14" y="59" font-size="10" fill="#9AA1B0">70</text>
+              <text x="14" y="94" font-size="10" fill="#9AA1B0">50</text>
+              <text x="14" y="129" font-size="10" fill="#9AA1B0">20</text>
+              <text x="22" y="164" font-size="10" fill="#9AA1B0">0</text>
+              <!-- line -->
+              <polyline points="60,130 122.5,95 185,110 247.5,70 310,135 372.5,80 435,55 497.5,115 560,85"
+                fill="none" stroke="#2B5CFE" stroke-width="2"/>
+              <!-- highlight 19 -->
+              <rect x="222" y="42" width="46" height="22" rx="11" fill="#2B5CFE"/>
+              <text x="238" y="57" font-size="13" fill="#fff">19</text>
+              <circle cx="247.5" cy="70" r="6" fill="#2B5CFE" stroke="#fff" stroke-width="2"/>
+              <!-- highlight 09 -->
+              <rect x="536" y="62" width="30" height="14" rx="3" fill="#2B5CFE"/>
+              <text x="544" y="72" font-size="9" fill="#fff">09</text>
+              <circle cx="560" cy="85" r="6" fill="#2B5CFE" stroke="#fff" stroke-width="2"/>
+              <!-- x labels -->
+              <text x="54" y="178" font-size="10" fill="#9AA1B0">01</text>
+              <text x="116" y="178" font-size="10" fill="#9AA1B0">02</text>
+              <text x="179" y="178" font-size="10" fill="#9AA1B0">03</text>
+              <text x="241" y="178" font-size="10" fill="#9AA1B0">04</text>
+              <text x="304" y="178" font-size="10" fill="#9AA1B0">05</text>
+              <text x="366" y="178" font-size="10" fill="#9AA1B0">06</text>
+              <text x="429" y="178" font-size="10" fill="#9AA1B0">07</text>
+              <text x="491" y="178" font-size="10" fill="#9AA1B0">10</text>
+              <text x="554" y="178" font-size="10" fill="#9AA1B0">11</text>
+            </svg>
+          </div>
+
+          <div class="card chart-alert">
+            <div class="title-row"><span class="chev">«</span><span class="ttl">这是标题名称</span></div>
+            <table class="alert-table">
+              <thead>
+                <tr><th>序号</th><th>报警类型</th><th>报警级别</th><th>报警时间</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>01</td><td>液位超标</td>
+                  <td><span class="lv red"><span class="d"></span><span class="lv-t">红色</span></span></td>
+                  <td class="t-gray">2022/12/12 12:00:00</td>
+                </tr>
+                <tr class="active">
+                  <td class="semi">02</td><td class="semi">压力超标</td>
+                  <td><span class="lv red"><span class="d"></span><span class="lv-t">红色</span></span></td>
+                  <td>2022/12/12 12:00:00</td>
+                </tr>
+                <tr>
+                  <td>03</td><td>液位超标</td>
+                  <td><span class="lv orange"><span class="d"></span><span class="lv-t">橙色</span></span></td>
+                  <td class="t-gray">2022/12/12 12:00:00</td>
+                </tr>
+                <tr>
+                  <td>04</td><td>液位超标</td>
+                  <td><span class="lv red"><span class="d"></span><span class="lv-t">红色</span></span></td>
+                  <td class="t-gray">2022/12/12 12:00:00</td>
+                </tr>
+                <tr>
+                  <td>05</td><td>液位超标</td>
+                  <td><span class="lv red"><span class="d"></span><span class="lv-t">红色</span></span></td>
+                  <td class="t-gray">2022/12/12 12:00:00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Row 2: dual line + progress + radar -->
+        <div class="chart-row row-2">
+          <div class="card">
+            <div class="title-row"><span class="chev">«</span><span class="ttl">这是标题名称</span></div>
+            <svg viewBox="0 0 400 160" width="100%" height="100%" preserveAspectRatio="none" style="flex:1;">
+              <line x1="35" y1="20" x2="385" y2="20" stroke="#EFEFF6" stroke-width="1"/>
+              <line x1="35" y1="50" x2="385" y2="50" stroke="#EFEFF6" stroke-width="1"/>
+              <line x1="35" y1="80" x2="385" y2="80" stroke="#EFEFF6" stroke-width="1"/>
+              <line x1="35" y1="110" x2="385" y2="110" stroke="#EFEFF6" stroke-width="1"/>
+              <text x="8" y="24" font-size="9" fill="#9AA1B0">200</text>
+              <text x="8" y="54" font-size="9" fill="#9AA1B0">100</text>
+              <text x="12" y="84" font-size="9" fill="#9AA1B0">50</text>
+              <text x="20" y="114" font-size="9" fill="#9AA1B0">0</text>
+              <polyline points="50,90 118,60 186,75 254,45 322,80 370,55" fill="none" stroke="#2B5CFE" stroke-width="2"/>
+              <polyline points="50,100 118,75 186,85 254,60 322,95 370,70" fill="none" stroke="#FF9933" stroke-width="2"/>
+              <g fill="#2B5CFE">
+                <circle cx="50" cy="90" r="3"/><circle cx="118" cy="60" r="3"/><circle cx="186" cy="75" r="3"/>
+                <circle cx="254" cy="45" r="3"/><circle cx="322" cy="80" r="3"/><circle cx="370" cy="55" r="3"/>
+              </g>
+              <g fill="#FF9933">
+                <circle cx="50" cy="100" r="3"/><circle cx="118" cy="75" r="3"/><circle cx="186" cy="85" r="3"/>
+                <circle cx="254" cy="60" r="3"/><circle cx="322" cy="95" r="3"/><circle cx="370" cy="70" r="3"/>
+              </g>
+              <text x="40" y="140" font-size="9" fill="#9AA1B0">xxxxxx</text>
+              <text x="110" y="140" font-size="9" fill="#9AA1B0">xxxxxx</text>
+              <text x="178" y="140" font-size="9" fill="#9AA1B0">xxxxxx</text>
+              <text x="246" y="140" font-size="9" fill="#9AA1B0">xxxxxx</text>
+              <text x="314" y="140" font-size="9" fill="#9AA1B0">xxxxxx</text>
+              <text x="360" y="140" font-size="9" fill="#9AA1B0">xxxxxx</text>
+            </svg>
+            <div class="legend">
+              <span><i style="background:#2B5CFE;"></i>系列一</span>
+              <span><i style="background:#FF9933;"></i>系列二</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="title-row"><span class="chev">«</span><span class="ttl">这是标题名称</span></div>
+            <div class="progress-list">
+              <div class="progress-row"><span class="pl">安全管理</span><span class="track"><span class="fill" style="width:85%"></span></span><span class="pv">85%</span></div>
+              <div class="progress-row"><span class="pl">设备管理</span><span class="track"><span class="fill" style="width:72%"></span></span><span class="pv">72%</span></div>
+              <div class="progress-row"><span class="pl">人员管理</span><span class="track"><span class="fill" style="width:68%"></span></span><span class="pv">68%</span></div>
+              <div class="progress-row"><span class="pl">应急管理</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="pv">90%</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="title-row"><span class="chev">«</span><span class="ttl">这是标题名称</span></div>
+            <svg viewBox="0 0 240 200" width="100%" height="100%" style="flex:1;">
+              <!-- grid (3 pentagons) -->
+              <polygon points="120,20 207,80 177,167 63,167 33,80" fill="none" stroke="#E5EAF2" stroke-width="1"/>
+              <polygon points="120,52 178,90 158,138 82,138 62,90" fill="none" stroke="#E5EAF2" stroke-width="1"/>
+              <polygon points="120,84 148,100 139,110 101,110 92,100" fill="none" stroke="#E5EAF2" stroke-width="1"/>
+              <!-- axes -->
+              <line x1="120" y1="100" x2="120" y2="20" stroke="#E5EAF2" stroke-width="1"/>
+              <line x1="120" y1="100" x2="207" y2="80" stroke="#E5EAF2" stroke-width="1"/>
+              <line x1="120" y1="100" x2="177" y2="167" stroke="#E5EAF2" stroke-width="1"/>
+              <line x1="120" y1="100" x2="63" y2="167" stroke="#E5EAF2" stroke-width="1"/>
+              <line x1="120" y1="100" x2="33" y2="80" stroke="#E5EAF2" stroke-width="1"/>
+              <!-- data -->
+              <polygon points="120,38 196,86 162,150 78,158 50,78" fill="rgba(43,92,254,0.15)" stroke="#2B5CFE" stroke-width="2"/>
+              <g fill="#2B5CFE">
+                <circle cx="120" cy="38" r="4"/><circle cx="196" cy="86" r="4"/><circle cx="162" cy="150" r="4"/>
+                <circle cx="78" cy="158" r="4"/><circle cx="50" cy="78" r="4"/>
+              </g>
+              <!-- labels -->
+              <text x="110" y="14" font-size="11" fill="#3B4252">企业</text>
+              <text x="122" y="18" font-size="11" fill="#2B5CFE">22</text>
+              <text x="200" y="78" font-size="11" fill="#3B4252">总人数</text>
+              <text x="166" y="172" font-size="11" fill="#3B4252">专兼职安全</text>
+              <text x="0" y="172" font-size="11" fill="#3B4252">特种作业</text>
+              <text x="8" y="74" font-size="11" fill="#3B4252">安全监管</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== List View ========== -->
+      <section class="view view-list hidden" id="view-list">
+        <!-- Overview -->
+        <div class="overview-row">
+          <div class="ov-card">
+            <div class="ov-text"><span class="ov-num">128</span><span class="ov-label">项目总数</span></div>
+            <span class="ov-icon" style="background:#E8EEFE;"><i style="background:#2B5CFE;"></i></span>
+          </div>
+          <div class="ov-card">
+            <div class="ov-text"><span class="ov-num">36</span><span class="ov-label">招标中</span></div>
+            <span class="ov-icon" style="background:#FFF4E5;"><i style="background:#FF9933;"></i></span>
+          </div>
+          <div class="ov-card">
+            <div class="ov-text"><span class="ov-num">52</span><span class="ov-label">合同中</span></div>
+            <span class="ov-icon" style="background:#E6F8EF;"><i style="background:#34C77B;"></i></span>
+          </div>
+          <div class="ov-card">
+            <div class="ov-text"><span class="ov-num">40</span><span class="ov-label">已完成</span></div>
+            <span class="ov-icon" style="background:#F3E8FB;"><i style="background:#AF52DE;"></i></span>
+          </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="filter-row">
+          <div class="filter-left">
+            <div class="search-input">
+              <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="6" cy="6" r="4.5" stroke="#9AA1B0" stroke-width="1.3" fill="none"/><line x1="9.5" y1="9.5" x2="13" y2="13" stroke="#9AA1B0" stroke-width="1.3"/></svg>
+              搜索项目名称 / 编号
+            </div>
+            <div class="status-filter"><span>全部状态</span>▾</div>
+          </div>
+          <div class="new-btn">+ 新建项目</div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width:80px;">序号</th><th style="width:280px;">项目名称</th><th style="width:130px;">项目类型</th>
+                <th style="width:120px;">负责人</th><th style="width:180px;">开始时间</th><th style="width:110px;">状态</th><th style="width:200px;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>01</td><td>智慧园区一期</td><td>基础设施</td><td>张伟</td><td>2024-01-15</td>
+                <td><span class="status s-blue">进行中</span></td><td><span class="ops">查看 编辑 删除</span></td>
+              </tr>
+              <tr>
+                <td>02</td><td>应急响应中心</td><td>应急管理</td><td>李娜</td><td>2024-02-20</td>
+                <td><span class="status s-green">已完成</span></td><td><span class="ops">查看 编辑 删除</span></td>
+              </tr>
+              <tr class="active">
+                <td>03</td><td>危化品监管平台</td><td>安全监控</td><td>王强</td><td>2024-03-10</td>
+                <td><span class="status s-blue">进行中</span></td><td><span class="ops">查看 编辑 删除</span></td>
+              </tr>
+              <tr>
+                <td>04</td><td>环保监测站</td><td>环境保护</td><td>刘洋</td><td>2024-04-05</td>
+                <td><span class="status s-orange">待审核</span></td><td><span class="ops">查看 编辑 删除</span></td>
+              </tr>
+              <tr>
+                <td>05</td><td>消防设施升级</td><td>消防工程</td><td>陈静</td><td>2024-05-18</td>
+                <td><span class="status s-blue">进行中</span></td><td><span class="ops">查看 编辑 删除</span></td>
+              </tr>
+              <tr>
+                <td>06</td><td>园区道路改造</td><td>基础设施</td><td>赵明</td><td>2024-06-22</td>
+                <td><span class="status s-purple">招标中</span></td><td><span class="ops">查看 编辑 删除</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+          <span class="total">共 128 条 / 每页 10 条</span>
+          <div class="pager">
+            <span class="pg">‹</span>
+            <span class="pg">1</span>
+            <span class="pg active">2</span>
+            <span class="pg">3</span>
+            <span class="pg">4</span>
+            <span class="pg">5</span>
+            <span class="pg dots">⋯</span>
+            <span class="pg">›</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  </div>
+  </div>
+</body>
+<script>
+  (function(){
+    var app = document.getElementById('app');
+    var viewDash = document.getElementById('view-dashboard');
+    var viewList = document.getElementById('view-list');
+    var miContract = document.getElementById('mi-contract');
+    var sidebarItems = document.querySelectorAll('.sidebar [data-target]');
+
+    function setView(target){
+      if(target === 'list'){
+        app.className = 'layout view-list';
+        viewDash.classList.add('hidden');
+        viewList.classList.remove('hidden');
+        // sidebar: 项目管理分支高亮
+        miContract.classList.remove('active');
+        document.querySelectorAll('.sidebar .menu-item.semibold').forEach(function(el){el.classList.add('active');});
+      }else{
+        app.className = 'layout view-dashboard';
+        viewList.classList.add('hidden');
+        viewDash.classList.remove('hidden');
+        miContract.classList.add('active');
+        document.querySelectorAll('.sidebar .menu-item.semibold').forEach(function(el){el.classList.remove('active');});
+      }
+    }
+
+    sidebarItems.forEach(function(el){
+      el.addEventListener('click', function(){ setView(el.getAttribute('data-target')); });
+    });
+    // tabs: first tab -> dashboard
+    document.querySelectorAll('.header .tab').forEach(function(t, i){
+      t.addEventListener('click', function(){
+        document.querySelectorAll('.header .tab').forEach(function(x){x.classList.remove('active');});
+        t.classList.add('active');
+        if(i===0) setView('dashboard');
+      });
+    });
+  })();
+</script>
+</html>

@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+// Package pb is the generated gRPC transport layer for the plugin contract.
+// Host and plugins should NOT use these types directly; they are adapted to
+// the ergonomic pluginapi.ToolPlugin / PluginRequest / PluginResponse types
+// by the server and client wrappers in package pluginapi.
+package pluginapi;
+
+option go_package = "gongju-admin/backend/pkg/pluginapi/pb;pb";
+
+// StringList wraps a repeated string so it can be used as a map value
+// (proto3 forbids `repeated` directly inside a map value).
+message StringList {
+  repeated string values = 1;
+}
+
+message Empty {}
+
+message NameResp {
+  string name = 1;
+}
+
+message VersionResp {
+  string version = 1;
+}
+
+message Route {
+  string method = 1;
+  string path = 2;
+  string summary = 3;
+  bool public = 4;
+}
+
+message RoutesResp {
+  repeated Route routes = 1;
+}
+
+message PluginRequest {
+  string method = 1;
+  string path = 2;
+  string route = 3;
+  map<string, StringList> query = 4;
+  map<string, StringList> header = 5;
+  bytes body = 6;
+}
+
+message PluginResponse {
+  int32 status_code = 1;
+  map<string, StringList> header = 2;
+  bytes body = 3;
+}
+
+service ToolPlugin {
+  rpc Name(Empty) returns (NameResp);
+  rpc Version(Empty) returns (VersionResp);
+  rpc Routes(Empty) returns (RoutesResp);
+  rpc Handle(PluginRequest) returns (PluginResponse);
+}
