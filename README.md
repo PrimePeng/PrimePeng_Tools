@@ -1,84 +1,118 @@
-# 万能工具箱 · 管理后台
+# 万能工具箱管理后台（PrimePeng_Tools）
 
-为「万能工具箱」小程序 / App 配套的管理后台。**后续的工具、分类、接口与用户都由该后台统一管理与下发。**
+面向「万能工具箱」小程序的**管理后台**。后端用 Go（Gin + GORM）提供 API 与鉴权，前端用 Vue 3 + Vite 构建、由后端同源托管；另含一个 gRPC 插件（多平台无水印解析）。
 
-- **后端**：Go（Gin + GORM + SQLite，JWT 鉴权），零配置即可运行，可一键切换 MySQL。
-- **前端**：Vue 3 + TypeScript + Vite，UI 完全复刻 `index.html` 模板的设计语言（主色 `#2B5CFE`、侧边栏嵌套菜单、KPI 卡片、SVG 折线/雷达图、数据表格）。
+> 仓库：`PrimePeng/PrimePeng_Tools`（公开）
+
+---
+
+## 技术栈
+
+| 维度 | 选型 |
+|---|---|
+| 后端 | Go 1.23+ · Gin 1.10 · GORM 1.25 |
+| 数据库 | SQLite（纯 Go `glebarez/sqlite`，无 CGO）/ MySQL 驱动预留 |
+| 鉴权 | JWT v5（`golang-jwt`）+ bcrypt 密码哈希 |
+| 前端 | Vue 3 · Vite · TypeScript · Pinia |
+| 插件 | gRPC 插件架构（`watermark-remover`：抖音 / TikTok / B 站 / 小红书 无水印解析） |
+
+---
 
 ## 目录结构
 
 ```
-gongju_serve/
-├── index.html            # 原始 UI 模板（设计参考）
-├── backend/              # Go 后端
+.
+├── backend/              # Go 后端（API + 鉴权 + 插件宿主）
 │   ├── main.go
-│   ├── config/           # 配置加载（env）
-│   └── internal/
-│       ├── model/        # 数据模型（Admin/Category/Tool/Api/User）
-│       ├── pkg/          # db 初始化 / 统一响应 / JWT
-│       ├── middleware/   # 鉴权中间件
-│       ├── handler/      # auth / dashboard / 通用 CRUD / admins
-│       ├── router/       # 路由注册
-│       └── service/      # 种子数据
-└── frontend/             # Vue + TS 前端
-    └── src/
-        ├── api/          # axios 封装 + 资源接口
-        ├── components/   # 布局与可复用组件（图表/表格/弹窗…）
-        ├── composables/  # useList 列表通用逻辑
-        ├── layout/       # AdminLayout（顶栏 + 侧边栏）
-        ├── router/       # 路由 + 鉴权守卫
-        ├── stores/       # Pinia 鉴权
-        ├── views/        # 各页面
-        └── styles/       # 设计令牌（与模板一致）
+│   ├── config/           # 运行配置（端口 / JWT / DB 驱动切换）
+│   └── internal/         # model / handler / middleware / pkg / router / service
+├── frontend/             # Vue3 + Vite 前端
+│   └── src/
+├── release/              # 发布包（后端二进制 + 前端 dist + 插件 + 部署文档）
+│   └── README_部署.md     # 服务器部署说明
+└── .gitignore
 ```
 
-## 快速开始
+> 说明：`frontend/dist`、`backend/*.db`、`.env`、插件编译二进制、`*.tar.gz/*.zip`、`.workbuddy/` 等均已纳入 `.gitignore`，**不会入库**。
 
-### 1. 启动后端（默认 SQLite，开箱即用）
+---
+
+## 快速开始（本地开发）
+
+### 后端
 
 ```bash
 cd backend
-go run .
-# 默认监听 http://localhost:8080
+cp .env.example .env        # 按需修改（默认 SQLite，零配置即可跑）
+go run .                    # 默认监听 :8080
 ```
 
-- 首次启动自动建表并写入种子数据。
-- 默认管理员：`admin` / `admin123`
-- 配置见 `backend/.env`（可切换为 MySQL：`DB_DRIVER=mysql` 并填写连接信息）。
+首次启动自动建库并播种：
 
-### 2. 启动前端
+- 超级管理员：**admin / admin123**（请及时修改密码）
+- 演示数据：5 分类 + 5 工具 + 3 接口
+
+### 前端
 
 ```bash
 cd frontend
 npm install
-npm run dev
-# 访问 http://localhost:5173
+npm run dev                 # Vite 开发服务器，默认 :5173
 ```
 
-开发期前端通过 Vite 代理把 `/api` 转发到 `http://localhost:8080`，无需处理跨域。
+前端开发模式通过代理把 `/api` 转发到后端 `:8080`。生产构建产物 `frontend/dist` 由后端 `DIST_DIR` 直接托管（前后端同源）。
 
-> 生产构建：`npm run build`，产物在 `frontend/dist/`，交由 Nginx / 静态服务器托管，反向代理到后端即可。
+---
 
-## 功能模块
+## 配置（`.env` 关键项）
 
-| 模块 | 说明 |
-| --- | --- |
-| 仪表盘 | KPI、近 6 个月增长趋势、分类分布进度、覆盖雷达、最近新增 |
-| 分类管理 | 工具分类的增删改查 |
-| 工具管理 | 工具（含所属分类、入口、状态、扩展 JSON 配置）管理 |
-| 接口管理 | 工具箱对外/对内 API 的管理（方法、路径、分组、鉴权） |
-| 用户管理 | 小程序 / App 端用户的查看、启用/禁用、删除 |
-| 管理员 | 后台操作员账号、角色（超级/编辑/只读）、状态管理 |
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `PORT` | `8080` | 服务端口（前后端同源） |
+| `JWT_SECRET` | — | JWT 签名密钥，**生产务必改** |
+| `DB_DRIVER` | `sqlite` | 设为 `mysql` 启用 MySQL |
+| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASS` / `DB_NAME` | — | MySQL 连接信息 |
+| `DIST_DIR` | `dist` | 前端产物目录 |
+| `UPLOAD_DIR` | `uploads` | 用户上传目录（需持久化） |
+| `PLUGINS_ENABLED` / `PLUGINS_DIR` | `true` / `plugins/bin` | 插件开关与目录 |
 
-## 后端 API 约定
+---
 
-- 统一信封：`{ "code": 0, "message": "ok", "data": ... }`，`code !== 0` 表示业务错误。
-- 鉴权：`Authorization: Bearer <token>`，除 `POST /api/auth/login` 外均需要。
-- 分页列表：`GET /api/{resource}?page=1&pageSize=10&keyword=`，返回 `{ list, total, page, pageSize }`。
-- 资源路由：`/api/categories`、`/api/tools`、`/api/apis`、`/api/users`、`/api/admins`（均支持 GET 列表 / POST 新建 / GET :id / PUT :id / DELETE :id）。
+## 部署到服务器
 
-## 扩展建议
+发布包已交叉编译为 **Linux amd64 静态二进制**，无需在服务器安装 Go / Node。
 
-- 增加「操作日志」「角色权限（RBAC）」可复用现有 `Admin` 模型与中间件。
-- 仪表盘数据为实时聚合；后续可接入真实埋点 / 使用量统计替换 `handler/dashboard.go` 中的聚合逻辑。
-- 前端新增页面：在 `router/index.ts` 注册路由 + `views/` 下新建页面 + `lib/menu.ts` 添加菜单项即可。
+```bash
+# 在服务器上
+cp env.example .env        # 填写 MySQL / JWT_SECRET
+chmod +x gongju-admin start.sh
+./start.sh                # 访问 http://服务器IP:8080
+```
+
+完整步骤、Nginx 反代、systemd 守护、跨平台交叉编译见 **[release/README_部署.md](release/README_部署.md)**。
+
+---
+
+## 功能概览
+
+- **仪表盘**：KPI 概览卡片（工具数 / 用户数 / 待审核等）与统计聚合。
+- **资源管理**：工具、分类、接口、管理员、用户的 CRUD。
+- **小程序对接**：独立设置页管理小程序 AppSecret、微信凭证、以及**图片审核**（已接百度内容审核，按小程序配置启用）。
+- **图片审核**：`POST /api/moderate/image`，归一化返回 合规 / 不合规 / 疑似 / 错误。
+- **插件系统**：gRPC 插件宿主，`watermark-remover` 支持多平台无水印解析。
+
+---
+
+## 插件
+
+`watermark-remover` —— 多平台短视频 / 图文无水印解析插件（抖音、TikTok、B 站、小红书），通过 gRPC 与主程序通信，数据存于各自独立的 SQLite 文件。详见 `backend/plugins/`。
+
+---
+
+## 默认账号
+
+| 角色 | 账号 | 密码 |
+|---|---|---|
+| 超级管理员 | `admin` | `admin123` |
+
+> 首次登录后请务必修改管理员密码，并将 `.env` 中的 `JWT_SECRET` 改为随机长字符串。

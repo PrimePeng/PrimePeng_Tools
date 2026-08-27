@@ -41,11 +41,25 @@ gongju-admin-release.tar.gz
 uploads/
 *.log
 
+# ===== Go 构建 / 测试产物 =====
+*.test
+*.out
+coverage.out
+*.exe
+# Go 工作区文件（可选，按需保留）
+# go.work
+# go.work.sum
+
 # ===== 编辑器 / 系统缓存 =====
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+# Vim / 各类编辑器临时文件
+*.swp
+*.swo
+*~
+.cache/
 
 # ===== 工具与记忆（非项目源码） =====
 .workbuddy/
